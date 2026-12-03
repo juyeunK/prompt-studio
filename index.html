@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생성형 AI 활용 이미지 변환(Image to Image) 프롬프트 스튜디오</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font with Korean fallback support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Custom subtle scrollbar for prompt output and chips */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Main App Wrapper -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Top Header -->
+    <header class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            생성형 AI 활용 이미지 변환(Image to Image) 프롬프트 스튜디오
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="toggleEthicsBtn"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer"
+          >
+            <span>🛡️</span>
+            <span>디지털 윤리 수칙 보기</span>
+          </button>
+          <button
+            id="resetAllBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer"
+          >
+            <span>↺</span>
+            <span>전체 초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Digital Ethics Panel (PDF Section 0) -->
+      <section
+        id="ethicsPanel"
+        aria-label="꼭 지켜야 할 디지털 윤리 수칙"
+        class="hidden mt-5 pt-5 border-t border-slate-200"
+      >
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200/90 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-amber-950">
+                0. 꼭 지켜야 할 디지털 윤리 수칙
+              </h2>
+              <p class="text-xs sm:text-sm text-amber-800">
+                안전하고 책임감 있는 AI 실습을 위해 아래 수칙을 먼저 확인해 주세요.
+              </p>
+            </div>
+            <span
+              id="ethicsStatusBadge"
+              class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-900"
+            >
+              확인 0 / 3
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-amber-200/80 cursor-pointer hover:border-amber-400 transition">
+              <input
+                type="checkbox"
+                class="ethics-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+              />
+              <div class="text-xs sm:text-sm leading-relaxed">
+                <p class="font-bold text-slate-900">본인 얼굴만 사용하기</p>
+                <p class="text-slate-600 mt-0.5">
+                  친구·타인의 사진을 동의 없이 촬영하거나 변환하는 행위는 초상권 침해 및 딥페이크 범죄가 될 수 있으므로 금지합니다.
+                </p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-amber-200/80 cursor-pointer hover:border-amber-400 transition">
+              <input
+                type="checkbox"
+                class="ethics-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+              />
+              <div class="text-xs sm:text-sm leading-relaxed">
+                <p class="font-bold text-slate-900">개인정보 보호하기</p>
+                <p class="text-slate-600 mt-0.5">
+                  내 얼굴 데이터가 무단 저장되거나 재학습되지 않도록 실습 후 사진 삭제 및 개인정보 방침을 확인합니다.
+                </p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-amber-200/80 cursor-pointer hover:border-amber-400 transition">
+              <input
+                type="checkbox"
+                class="ethics-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+              />
+              <div class="text-xs sm:text-sm leading-relaxed">
+                <p class="font-bold text-slate-900">저작권 보호하기</p>
+                <p class="text-slate-600 mt-0.5">
+                  인기 캐릭터, 웹툰, 영화 장면, 다른 사람의 그림·사진을 무단으로 가져와 변형해서는 안 됩니다.
+                </p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- Formula Banner & Example Presets Loader -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+      <!-- 4-Step Formula Visual Bar -->
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">
+            프롬프트 작성 4단계 핵심 공식
+          </h2>
+          <p class="text-xs text-slate-500">
+            "무엇을 지키고(Keep), 무엇을 바꿀 것인가(Change)"를 분명하게 적어 보세요.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+            1. 원형 유지 (Keep)
+          </span>
+          <span class="text-slate-400 font-extrabold">+</span>
+          <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">
+            2. 변환할 화풍 (Transform)
+          </span>
+          <span class="text-slate-400 font-extrabold">+</span>
+          <span class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">
+            3. 변경할 요소 (Modify)
+          </span>
+          <span class="text-slate-400 font-extrabold">+</span>
+          <span class="px-3 py-1.5 rounded-xl bg-violet-50 text-violet-800 border border-violet-200">
+            4. 조명·분위기 (Mood)
+          </span>
+          <span class="text-slate-400 font-extrabold">+</span>
+          <span class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
+            (추가) 왜곡 방지
+          </span>
+        </div>
+      </div>
+
+      <!-- PDF Examples Loader (Two rows: Examples 1-4 on top, Examples 5-7 on bottom) -->
+      <div class="pt-4 border-t border-slate-100 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">
+            실전 프롬프트 예시 불러오기 (클릭하면 단계별로 채워져요)
+          </span>
+          <span id="activeExampleLabel" class="text-xs font-medium text-indigo-600">
+            예시를 선택해 참고하거나 직접 작성해 보세요
+          </span>
+        </div>
+
+        <div id="exampleButtonsContainer" class="space-y-2.5">
+          <div id="exampleRowTop" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+          <div id="exampleRowBottom" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Builder + Live Coaching & Final Assembly Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Steps 1 to 4 + Independent Quality & Print Settings (7 cols) -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- STEP 1: KEEP -->
+        <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">
+                1
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                  1단계: 원형 유지 <span class="text-emerald-700 font-semibold text-sm">(Keep)</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  사진 속 실제 내 얼굴 특징, 표정, 포즈, 안경 등을 지켜 달라고 지시해요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="step1Chips" class="flex flex-wrap gap-1.5"></div>
+
+          <div>
+            <label for="step1Input" class="sr-only">1단계 원형 유지 프롬프트 입력</label>
+            <textarea
+              id="step1Input"
+              rows="2"
+              placeholder="예: 제공된 사진의 얼굴 특징과 정면 포즈, 안경을 그대로 유지해줘"
+              class="w-full rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+        </article>
+
+        <!-- STEP 2: TRANSFORM -->
+        <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">
+                2
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                  2단계: 변환할 화풍 <span class="text-indigo-700 font-semibold text-sm">(Transform)</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  바꾸고 싶은 그림체나 캐릭터 스타일을 골라 보세요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="step2Chips" class="flex flex-wrap gap-1.5"></div>
+
+          <div>
+            <label for="step2Input" class="sr-only">2단계 변환할 화풍 프롬프트 입력</label>
+            <textarea
+              id="step2Input"
+              rows="2"
+              placeholder="예: 3D 픽사 애니메이션 캐릭터 스타일로 변환해줘"
+              class="w-full rounded-2xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+        </article>
+
+        <!-- STEP 3: MODIFY -->
+        <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-extrabold flex items-center justify-center">
+                3
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                  3단계: 변경할 요소 <span class="text-sky-700 font-semibold text-sm">(Modify)</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  옷, 아이템, 배경 등 새로 바꿀 부분만 콕 집어서 지정해요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <p class="text-xs font-bold text-slate-600 mb-1.5">의상 &amp; 악세사리 키워드</p>
+              <div id="step3ClothingChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-600 mb-1.5">배경 키워드</p>
+              <div id="step3BgChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="step3Input" class="sr-only">3단계 변경할 요소 프롬프트 입력</label>
+            <textarea
+              id="step3Input"
+              rows="2"
+              placeholder="예: 옷은 단정한 교복으로 바꾸고, 배경은 따뜻한 햇살의 교실 창가로 해줘"
+              class="w-full rounded-2xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+        </article>
+
+        <!-- STEP 4: MOOD & INDEPENDENT QUALITY/PRINT SETTINGS -->
+        <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-violet-600 text-white text-xs font-extrabold flex items-center justify-center">
+                4
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                  4단계: 조명 및 분위기 <span class="text-violet-700 font-semibold text-sm">(Mood)</span>
+                </h2>
+                <p class="text-xs text-slate-500">
+                  전체적인 색감, 조명, 분위기를 더해 완성도를 높여요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="step4Chips" class="flex flex-wrap gap-1.5"></div>
+
+          <div>
+            <label for="step4Input" class="sr-only">4단계 조명 및 분위기 프롬프트 입력</label>
+            <textarea
+              id="step4Input"
+              rows="2"
+              placeholder="예: 부드러운 스튜디오 조명과 파스텔톤 분위기로 연출해줘"
+              class="w-full rounded-2xl border border-slate-300 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+        </article>
+
+        <!-- SEPARATE CARD: ANTI-DISTORTION, QUALITY & PRINT SETTINGS -->
+        <article class="bg-white rounded-3xl border border-rose-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center">
+                +
+              </span>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                  얼굴 왜곡 방지 &amp; 품질 출력보장
+                </h2>
+                <p class="text-xs text-slate-500">
+                  4단계와 별개로 프롬프트 끝부분에 덧붙일 왜곡 방지, 비율, 출력 색감 보정을 설정해요.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="qualityOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+          <div class="space-y-1.5 pt-1">
+            <label for="step5Input" class="block text-xs font-bold text-slate-700">
+              독자적 보정 문구 직접 작성
+            </label>
+            <textarea
+              id="step5Input"
+              rows="2"
+              placeholder="예: 가로세로 비율을 1:1로 설정해주고 컬러 토너프린터로 출력할 예정인데 출력후에도 밝도록 색감 조정해줘."
+              class="w-full rounded-2xl border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 p-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column: Real-Time Coaching + Combined Final Prompt & Copy (5 cols) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6 space-y-5">
+        <!-- Real-Time Coaching Card -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>💡</span>
+              <span>실시간 프롬프트 코치</span>
+            </h2>
+            <span id="completionBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              0 / 4 단계 입력됨
+            </span>
+          </div>
+
+          <ul id="coachingList" class="space-y-2 text-xs sm:text-sm"></ul>
+        </section>
+
+        <!-- Final Assembled Prompt Card -->
+        <section class="bg-white rounded-3xl border-2 border-indigo-200 shadow-md p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">
+                완성된 최종 프롬프트
+              </h2>
+              <p class="text-xs text-slate-500">
+                단계별 내용과 추가 보정이 합쳐집니다. 마지막에 직접 다듬어도 좋아요!
+              </p>
+            </div>
+            <span id="charCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">
+              0자
+            </span>
+          </div>
+
+          <div>
+            <label for="finalPromptOutput" class="sr-only">최종 결합된 프롬프트</label>
+            <textarea
+              id="finalPromptOutput"
+              rows="7"
+              placeholder="1~4단계와 추가 보정 항목을 선택하거나 입력하면 이곳에 최종 프롬프트가 자동으로 합쳐집니다."
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none transition resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              id="copyPromptBtn"
+              type="button"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition cursor-pointer"
+            >
+              <span>📋</span>
+              <span id="copyBtnText">프롬프트 복사하기</span>
+            </button>
+
+            <button
+              id="reassembleBtn"
+              type="button"
+              title="최종 프롬프트를 직접 수정한 뒤 다시 단계별 내용으로 합칠 때 눌러요"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+            >
+              <span>⇄</span>
+              <span>다시 합치기</span>
+            </button>
+          </div>
+
+          <!-- Status / Feedback Message Box (replaces alert/confirm) -->
+          <div
+            id="statusMessageBox"
+            role="status"
+            aria-live="polite"
+            class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border"
+          ></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Data Definitions (Derived from PDF Guide & Wordbook)
+    // =========================================================================
+    const STEP1_CHIPS = [
+      { label: '얼굴 특징 유지', text: '사진의 얼굴 특징을 유지해줘.' },
+      { label: '얼굴·안경·포즈 유지', text: '제공된 사진의 얼굴 특징과 정면 포즈, 안경을 그대로 유지해줘.' },
+      { label: '얼굴 윤곽·안경·표정 유지', text: '첨부한 사진의 얼굴 윤곽과 안경, 표정을 유지해줘.' },
+      { label: '웃는 표정·머리 유지', text: '원본 사진의 웃는 표정과 헤어스타일을 그대로 유지해줘.' },
+    ];
+
+    const STEP2_CHIPS = [
+      { label: '3D 픽사/디즈니 스타일', text: '3D 픽사 애니메이션 캐릭터 스타일로 변환해줘.' },
+      { label: '한국 웹툰 화풍', text: '한국 웹툰 일러스트 화풍으로 변환해줘.' },
+      { label: '지브리 수채화 스타일', text: '지브리 스타일의 따뜻한 아날로그 수채화 애니메이션 느낌으로 변환해줘.' },
+      { label: '8비트 레트로 픽셀', text: '8비트 레트로 픽셀 아트 게임 캐릭터 스타일로 재해석해줘.' },
+      { label: '부드러운 수채화/유화', text: '부드러운 수채화 및 유화 그림 스타일로 변환해줘.' },
+      { label: '사이버펑크 3D 렌더링', text: '사이버펑크 3D 렌더링 캐릭터 스타일로 변환해줘.' },
+    ];
+
+    const STEP3_CLOTHING_CHIPS = [
+      { label: '단정한 학교 교복', text: '옷은 단정한 학교 교복으로 바꿔줘.' },
+      { label: '편안한 후드티/체육복', text: '옷은 편안한 후드티와 체육복 느낌으로 바꿔줘.' },
+      { label: '미래형 히어로 수트', text: '미래형 히어로 수트를 입혀줘.' },
+      { label: '연구원 가운/탐정 코트', text: '연구원 가운이나 탐정 코트를 입혀줘.' },
+      { label: '네온 헤드셋', text: '빛나는 네온 헤드셋을 착용하게 해줘.' },
+      { label: '왕관/마법사 모자', text: '왕관이나 마법사 모자 소품을 더해줘.' },
+    ];
+
+    const STEP3_BG_CHIPS = [
+      { label: '따뜻한 햇살 교실 창가', text: '배경은 따뜻한 햇살이 비추는 교실 창가로 해줘.' },
+      { label: '신비로운 우주와 별빛', text: '배경은 신비로운 우주와 별빛으로 해줘.' },
+      { label: '푸른 숲속/꽃밭', text: '배경은 푸른 숲속과 꽃밭으로 해줘.' },
+      { label: '네온 미래 도시 밤거리', text: '배경은 네온 사인이 반짝이는 미래 도시 밤거리로 해줘.' },
+      { label: '심플한 파스텔 단색 배경', text: '배경은 심플한 파스텔 단색 배경으로 해줘.' },
+    ];
+
+    const STEP4_CHIPS = [
+      { label: '부드러운 스튜디오 조명', text: '부드러운 스튜디오 조명을 넣어줘.' },
+      { label: '화려한 네온 사인 조명', text: '화려한 네온 사인이 비추는 조명으로 연출해줘.' },
+      { label: '몽환적인 달빛 연출', text: '몽환적인 달빛 연출을 더해줘.' },
+      { label: '따뜻한 햇살 & 파스텔톤', text: '따뜻한 햇살 조명과 파스텔톤 분위기로 연출해줘.' },
+    ];
+
+    const QUALITY_OPTIONS = [
+      {
+        id: 'antiDistortShort',
+        text: '이목구비 왜곡 없이, 자연스럽게',
+        hint: '얼굴 찌그러짐 방지',
+        defaultChecked: true,
+      },
+      {
+        id: 'antiDistortSentence',
+        text: '이목구비 찌그러짐 없이 자연스럽게 완성해줘.',
+        hint: '얼굴 찌그러짐 방지 문장',
+        defaultChecked: false,
+      },
+      {
+        id: 'cleanLines',
+        text: '깔끔한 선 연출',
+        hint: '선명도와 인물 라인 퀄리티 향상',
+        defaultChecked: false,
+      },
+      {
+        id: 'sharpFocus',
+        text: '초점이 또렷하고 선이 깔끔하게 완성해줘.',
+        hint: '고화질 및 정밀 묘사',
+        defaultChecked: false,
+      },
+      {
+        id: 'printRatioColor',
+        text: '가로세로 비율을 1:1로 설정해주고 컬러 토너프린터로 출력할 예정인데 출력후에도 밝도록 색감 조정해줘.',
+        hint: '(필수 선택) 이미지 비율, 프린트 색감 조정',
+        defaultChecked: false,
+      },
+    ];
+
+    const PDF_EXAMPLES = [
+      {
+        id: 'ex1',
+        title: '예시 1. 3D 애니 캐릭터 프로필',
+        step1: '첨부한 사진의 얼굴 윤곽과 안경, 표정을 유지하고',
+        step2: '3D 픽사 애니메이션 캐릭터 스타일로 변환해줘.',
+        step3: '옷은 단정한 교복으로 바꾸고 따뜻한 교실 배경을 넣어줘.',
+        step4: '부드러운 조명을 더해줘.',
+        qualityIds: ['antiDistortShort'],
+        customQuality: '',
+      },
+      {
+        id: 'ex2',
+        title: '예시 2. 웹툰 주인공 프로필',
+        step1: '원본 사진의 웃는 표정과 헤어스타일을 그대로 유지한 채',
+        step2: '한국 웹툰 일러스트 화풍으로 재해석해줘.',
+        step3: '검은색 후드티를 입히고 네온 사인이 있는 밤거리 배경으로 해줘.',
+        step4: '밤거리 특유의 세련된 분위기를 살려줘.',
+        qualityIds: [],
+        customQuality: '',
+      },
+      {
+        id: 'ex3',
+        title: '예시 3. 3D 픽사/디즈니 스타일',
+        step1: '첨부한 사진의 얼굴 형태, 안경, 정면 포즈와 웃는 표정을 그대로 유지해줘.',
+        step2: '3D 픽사 애니메이션 캐릭터 스타일로 변환해줘.',
+        step3: '옷은 단정한 학교 교복으로 바꿔줘. 배경은 따뜻한 햇살이 비추는 교실 창가로 해줘.',
+        step4: '부드러운 스튜디오 조명과 파스텔톤 분위기를 연출해줘.',
+        qualityIds: [],
+        customQuality: '',
+      },
+      {
+        id: 'ex4',
+        title: '예시 4. 세련된 한국 웹툰 주인공',
+        step1: '제공된 사진의 이목구비 특징과 헤어스타일을 그대로 유지하면서',
+        step2: '한국 웹툰 일러스트 화풍으로 변환해줘.',
+        step3: '옷은 편안한 검은색 후드티로 바꾸고, 배경은 밤하늘에 반짝이는 네온 사인이 있는 미래 도시로 연출해줘.',
+        step4: '세련되고 생동감 있는 도시 분위기를 만들어줘.',
+        qualityIds: ['cleanLines'],
+        customQuality: '선명한 펜선 연출과 8K 고화질로 제작해줘.',
+      },
+      {
+        id: 'ex5',
+        title: '예시 5. 따뜻한 지브리 감성 수채화',
+        step1: '첨부한 사진 속 얼굴 윤곽과 안경, 차분한 눈빛을 유지해줘.',
+        step2: '지브리 스타일의 따뜻한 아날로그 수채화 애니메이션 느낌으로 변환해줘.',
+        step3: '옷은 흰색 셔츠로 바꿔줘. 배경은 푸른 잔디밭과 흰 구름이 떠 있는 파란 하늘로 연출해줘.',
+        step4: '몽환적이고 감성적인 분위기를 만들어줘.',
+        qualityIds: [],
+        customQuality: '',
+      },
+      {
+        id: 'ex6',
+        title: '예시 6. 미래형 사이버펑크 히어로',
+        step1: '사진 속 실제 얼굴의 표정과 안경, 포즈 뼈대를 유지해줘.',
+        step2: '3D 사이버펑크 캐릭터 스타일로 변환해줘.',
+        step3: '빛나는 네온 헤드셋과 미래형 연구원 가운을 입혀줘. 배경은 신비로운 우주와 별빛으로 해줘.',
+        step4: '핑크와 블루 네온 조명 효과를 넣어줘.',
+        qualityIds: ['antiDistortSentence'],
+        customQuality: '',
+      },
+      {
+        id: 'ex7',
+        title: '예시 7. 레트로 8비트 픽셀 게임',
+        step1: '사진 속 인물의 안경과 머리 모양, 정면 포즈를 유지하면서',
+        step2: '8비트 레트로 픽셀 아트 게임 캐릭터 스타일로 재해석해줘.',
+        step3: '주황색 체육복을 입히고, 배경은 고전 2D 게임의 숲속 스테이지 화면으로 만들어줘.',
+        step4: '추억의 도트 게임 느낌의 경쾌한 분위기를 살려줘.',
+        qualityIds: [],
+        customQuality: '',
+      },
+    ];
+
+    // =========================================================================
+    // 2. DOM Element References
+    // =========================================================================
+    const toggleEthicsBtn = document.getElementById('toggleEthicsBtn');
+    const ethicsPanel = document.getElementById('ethicsPanel');
+    const ethicsStatusBadge = document.getElementById('ethicsStatusBadge');
+    const ethicsChecks = Array.from(document.querySelectorAll('.ethics-check'));
+
+    const exampleRowTop = document.getElementById('exampleRowTop');
+    const exampleRowBottom = document.getElementById('exampleRowBottom');
+    const activeExampleLabel = document.getElementById('activeExampleLabel');
+
+    const step1Chips = document.getElementById('step1Chips');
+    const step2Chips = document.getElementById('step2Chips');
+    const step3ClothingChips = document.getElementById('step3ClothingChips');
+    const step3BgChips = document.getElementById('step3BgChips');
+    const step4Chips = document.getElementById('step4Chips');
+    const qualityOptionsContainer = document.getElementById('qualityOptions');
+
+    const step1Input = document.getElementById('step1Input');
+    const step2Input = document.getElementById('step2Input');
+    const step3Input = document.getElementById('step3Input');
+    const step4Input = document.getElementById('step4Input');
+    const step5Input = document.getElementById('step5Input');
+
+    const finalPromptOutput = document.getElementById('finalPromptOutput');
+    const charCountBadge = document.getElementById('charCountBadge');
+    const completionBadge = document.getElementById('completionBadge');
+    const coachingList = document.getElementById('coachingList');
+    const copyPromptBtn = document.getElementById('copyPromptBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+    const reassembleBtn = document.getElementById('reassembleBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const statusMessageBox = document.getElementById('statusMessageBox');
+
+    // Track whether the student manually edited the final combined textarea
+    let isManualFinalEdit = false;
+    let statusTimeoutId = null;
+
+    // =========================================================================
+    // 3. UI Rendering Helpers
+    // =========================================================================
+    /**
+     * Display a non-blocking feedback banner inside the app
+     */
+    function showStatus(message, type = 'info') {
+      if (statusTimeoutId) {
+        clearTimeout(statusTimeoutId);
+      }
+
+      statusMessageBox.classList.remove(
+        'hidden',
+        'bg-emerald-50',
+        'text-emerald-800',
+        'border-emerald-200',
+        'bg-indigo-50',
+        'text-indigo-800',
+        'border-indigo-200',
+        'bg-amber-50',
+        'text-amber-800',
+        'border-amber-200'
+      );
+
+      if (type === 'success') {
+        statusMessageBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      } else if (type === 'warning') {
+        statusMessageBox.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+      } else {
+        statusMessageBox.classList.add('bg-indigo-50', 'text-indigo-800', 'border-indigo-200');
+      }
+
+      statusMessageBox.textContent = message;
+
+      statusTimeoutId = setTimeout(() => {
+        statusMessageBox.classList.add('hidden');
+      }, 3600);
+    }
+
+    /**
+     * Append a keyword snippet to a target textarea cleanly
+     */
+    function appendTextToTextarea(textarea, snippet) {
+      const current = textarea.value.trim();
+      const cleanSnippet = snippet.trim();
+      if (!current) {
+        textarea.value = cleanSnippet;
+      } else if (!current.includes(cleanSnippet)) {
+        const needsSpace = !/[가-힣A-Za-z0-9.!?]$/.test(current) ? '' : ' ';
+        textarea.value = `${current}${needsSpace}${cleanSnippet}`;
+      }
+      isManualFinalEdit = false;
+      updatePromptAndCoaching();
+      textarea.focus();
+    }
+
+    /**
+     * Render quick-insert keyword chips for a step
+     */
+    function renderChips(container, items, targetTextarea, chipStyleClasses) {
+      container.innerHTML = '';
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `+ ${item.label}`;
+        btn.title = item.text;
+        btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${chipStyleClasses}`;
+        btn.addEventListener('click', () => {
+          appendTextToTextarea(targetTextarea, item.text);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Render quality, anti-distortion, and print/ratio options
+     */
+    function renderQualityOptions() {
+      qualityOptionsContainer.innerHTML = '';
+      QUALITY_OPTIONS.forEach((opt) => {
+        const label = document.createElement('label');
+        label.className =
+          'flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200 hover:border-rose-300 bg-slate-50/60 hover:bg-rose-50/40 cursor-pointer transition';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = opt.id;
+        checkbox.checked = Boolean(opt.defaultChecked);
+        checkbox.setAttribute('data-quality-text', opt.text);
+        checkbox.className = 'quality-checkbox mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500 shrink-0';
+        checkbox.addEventListener('change', () => {
+          isManualFinalEdit = false;
+          updatePromptAndCoaching();
+        });
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'text-xs leading-snug';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'font-bold text-slate-800';
+        titleEl.textContent = opt.text;
+
+        const hintEl = document.createElement('p');
+        hintEl.className = 'text-slate-500 mt-0.5';
+        hintEl.textContent = opt.hint;
+
+        textWrap.appendChild(titleEl);
+        textWrap.appendChild(hintEl);
+        label.appendChild(checkbox);
+        label.appendChild(textWrap);
+        qualityOptionsContainer.appendChild(label);
+      });
+    }
+
+    /**
+     * Render the 7 example preset buttons across two rows (1-4 top, 5-7 bottom)
+     */
+    function renderExampleButtons() {
+      exampleRowTop.innerHTML = '';
+      exampleRowBottom.innerHTML = '';
+
+      PDF_EXAMPLES.forEach((ex, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = ex.title;
+        btn.className =
+          'text-left px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 text-xs sm:text-sm font-semibold text-slate-700 transition cursor-pointer truncate';
+        btn.addEventListener('click', () => loadExample(ex));
+
+        if (index < 4) {
+          exampleRowTop.appendChild(btn);
+        } else {
+          exampleRowBottom.appendChild(btn);
+        }
+      });
+    }
+
+    /**
+     * Populate steps 1..4, quality checkboxes, and independent quality input from a preset
+     */
+    function loadExample(example) {
+      step1Input.value = example.step1;
+      step2Input.value = example.step2;
+      step3Input.value = example.step3;
+      step4Input.value = example.step4;
+      step5Input.value = example.customQuality || '';
+
+      const selectedSet = new Set(example.qualityIds || []);
+      document.querySelectorAll('.quality-checkbox').forEach((cb) => {
+        cb.checked = selectedSet.has(cb.id);
+      });
+
+      activeExampleLabel.textContent = `불러온 예시: ${example.title}`;
+      isManualFinalEdit = false;
+      updatePromptAndCoaching();
+      showStatus(`"${example.title}" 내용을 불러왔어요. 내 취향대로 자유롭게 수정해 보세요!`, 'info');
+    }
+
+    // =========================================================================
+    // 4. Prompt Assembly & Real-Time Coaching Logic
+    // =========================================================================
+    /**
+     * Combine steps 1..4, checked quality/print options, and custom step5 text
+     */
+    function assemblePromptText() {
+      const stepParts = [
+        step1Input.value.trim(),
+        step2Input.value.trim(),
+        step3Input.value.trim(),
+        step4Input.value.trim(),
+      ].filter(Boolean);
+
+      const checkedQuality = Array.from(document.querySelectorAll('.quality-checkbox:checked'))
+        .map((cb) => cb.getAttribute('data-quality-text'))
+        .filter(Boolean);
+
+      const customQualityText = step5Input.value.trim();
+      const extraParts = [...checkedQuality];
+      if (customQualityText) {
+        extraParts.push(customQualityText);
+      }
+
+      const mainPrompt = stepParts.join(' ');
+      const tailPrompt = extraParts.join(' ');
+
+      const combined = [mainPrompt, tailPrompt].filter(Boolean).join(' ');
+      return combined.replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
+    }
+
+    /**
+     * Generate helpful coaching tips based on PDF mistake-prevention rules
+     */
+    function buildCoachingTips() {
+      const tips = [];
+      const s1 = step1Input.value.trim();
+      const s2 = step2Input.value.trim();
+      const s3 = step3Input.value.trim();
+      const s4 = step4Input.value.trim();
+      const s5 = step5Input.value.trim();
+      const hasAnyQuality =
+        Boolean(s5) || document.querySelectorAll('.quality-checkbox:checked').length > 0;
+
+      // Tip 1: Avoid overly long appearance descriptions in Step 1
+      const appearanceKeywords = ['눈동자', '쌍꺼풀', '코끝', '입술', '피부톤', '볼살'];
+      const longAppearanceCount = appearanceKeywords.filter((kw) => s1.includes(kw)).length;
+      if (s1.length > 75 || longAppearanceCount >= 2) {
+        tips.push({
+          tone: 'amber',
+          text: '원본 사진이 함께 입력되므로 얼굴 생김새를 너무 길게 쓰면 AI가 혼란스러워할 수 있어요. "얼굴 특징과 정면 포즈 유지"처럼 짧게 적어도 충분해요!',
+        });
+      } else if (!s1) {
+        tips.push({
+          tone: 'slate',
+          text: '1단계에서 지킬 요소(얼굴 특징, 안경, 표정, 포즈 등)를 먼저 적어 주면 내 정체성이 잘 지켜져요.',
+        });
+      }
+
+      // Tip 2: Specify concrete changes in Steps 2 & 3
+      if (!s2 && !s3) {
+        tips.push({
+          tone: 'slate',
+          text: '2단계(화풍)나 3단계(옷·배경) 중 바꿀 부분을 꼭 지정해 보세요. 바꿀 부분만 콕 집어 명령할 때 결과가 깔끔해요.',
+        });
+      }
+
+      // Tip 3: Encourage mood/lighting & quality/print options
+      if ((s2 || s3) && !s4) {
+        tips.push({
+          tone: 'indigo',
+          text: '4단계(조명·분위기)를 더하면 그림의 완성도가 한층 살아나요.',
+        });
+      }
+
+      if (!hasAnyQuality) {
+        tips.push({
+          tone: 'rose',
+          text: '이목구비 찌그러짐이나 출력 색감·비율 조건이 필요하다면 아래 보정 옵션을 선택하거나 직접 적어 보세요.',
+        });
+      }
+
+      if (tips.length === 0) {
+        tips.push({
+          tone: 'emerald',
+          text: '아주 좋아요! [원형 유지 → 화풍 → 변경 요소 → 조명·분위기 → 보정] 흐름이 명확하게 구성되었어요.',
+        });
+      }
+
+      return tips.slice(0, 3);
+    }
+
+    /**
+     * Refresh completion count, coaching list, and combined prompt box
+     */
+    function updatePromptAndCoaching() {
+      const filledCount = [
+        step1Input.value.trim(),
+        step2Input.value.trim(),
+        step3Input.value.trim(),
+        step4Input.value.trim(),
+      ].filter(Boolean).length;
+
+      completionBadge.textContent = `${filledCount} / 4 단계 입력됨`;
+
+      if (!isManualFinalEdit) {
+        finalPromptOutput.value = assemblePromptText();
+      }
+
+      const currentLength = finalPromptOutput.value.trim().length;
+      charCountBadge.textContent = `${currentLength}자`;
+
+      const toneStyles = {
+        emerald: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+        indigo: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+        amber: 'bg-amber-50 text-amber-900 border-amber-200',
+        rose: 'bg-rose-50 text-rose-900 border-rose-200',
+        slate: 'bg-slate-50 text-slate-700 border-slate-200',
+      };
+
+      const tips = buildCoachingTips();
+      coachingList.innerHTML = '';
+      tips.forEach((tip) => {
+        const li = document.createElement('li');
+        li.className = `p-3 rounded-2xl border leading-relaxed ${toneStyles[tip.tone] || toneStyles.slate}`;
+        li.textContent = tip.text;
+        coachingList.appendChild(li);
+      });
+    }
+
+    // =========================================================================
+    // 5. Event Listeners & Initialization
+    // =========================================================================
+    toggleEthicsBtn.addEventListener('click', () => {
+      const isHidden = ethicsPanel.classList.contains('hidden');
+      ethicsPanel.classList.toggle('hidden');
+      toggleEthicsBtn.setAttribute('aria-expanded', String(isHidden));
+    });
+
+    ethicsChecks.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const checkedCount = ethicsChecks.filter((item) => item.checked).length;
+        ethicsStatusBadge.textContent = `확인 ${checkedCount} / ${ethicsChecks.length}`;
+        if (checkedCount === ethicsChecks.length) {
+          ethicsStatusBadge.classList.remove('bg-amber-200/80', 'text-amber-900');
+          ethicsStatusBadge.classList.add('bg-emerald-100', 'text-emerald-800');
+        } else {
+          ethicsStatusBadge.classList.remove('bg-emerald-100', 'text-emerald-800');
+          ethicsStatusBadge.classList.add('bg-amber-200/80', 'text-amber-900');
+        }
+      });
+    });
+
+    [step1Input, step2Input, step3Input, step4Input, step5Input].forEach((input) => {
+      input.addEventListener('input', () => {
+        isManualFinalEdit = false;
+        updatePromptAndCoaching();
+      });
+    });
+
+    finalPromptOutput.addEventListener('input', () => {
+      isManualFinalEdit = true;
+      charCountBadge.textContent = `${finalPromptOutput.value.trim().length}자`;
+    });
+
+    reassembleBtn.addEventListener('click', () => {
+      isManualFinalEdit = false;
+      updatePromptAndCoaching();
+      showStatus('단계별 입력 내용과 보정 문구를 기준으로 프롬프트를 다시 합쳤어요.', 'info');
+    });
+
+    copyPromptBtn.addEventListener('click', () => {
+      const textToCopy = finalPromptOutput.value.trim();
+      if (!textToCopy) {
+        showStatus('복사할 프롬프트가 아직 없어요. 예시를 불러오거나 내용을 입력해 보세요!', 'warning');
+        return;
+      }
+
+      try {
+        finalPromptOutput.select();
+        finalPromptOutput.setSelectionRange(0, finalPromptOutput.value.length);
+        const copied = document.execCommand('copy');
+        if (copied) {
+          copyBtnText.textContent = '복사 완료!';
+          showStatus('프롬프트가 클립보드에 복사되었어요. AI 도구에 붙여넣어 보세요!', 'success');
+          setTimeout(() => {
+            copyBtnText.textContent = '프롬프트 복사하기';
+          }, 1800);
+        } else {
+          showStatus('복사에 실패했어요. 프롬프트 영역을 길게 눌러 직접 복사해 주세요.', 'warning');
+        }
+      } catch (err) {
+        showStatus('복사 중 문제가 발생했어요. 텍스트를 직접 선택해 복사해 주세요.', 'warning');
+      }
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      step1Input.value = '';
+      step2Input.value = '';
+      step3Input.value = '';
+      step4Input.value = '';
+      step5Input.value = '';
+      activeExampleLabel.textContent = '예시를 선택해 참고하거나 직접 작성해 보세요';
+
+      document.querySelectorAll('.quality-checkbox').forEach((cb, idx) => {
+        cb.checked = idx === 0;
+      });
+
+      isManualFinalEdit = false;
+      updatePromptAndCoaching();
+      showStatus('모든 입력 내용이 초기화되었어요. 새 프롬프트를 작성해 보세요!', 'info');
+    });
+
+    // Initial render on DOM ready
+    renderExampleButtons();
+    renderChips(
+      step1Chips,
+      STEP1_CHIPS,
+      step1Input,
+      'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+    );
+    renderChips(
+      step2Chips,
+      STEP2_CHIPS,
+      step2Input,
+      'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+    );
+    renderChips(
+      step3ClothingChips,
+      STEP3_CLOTHING_CHIPS,
+      step3Input,
+      'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
+    );
+    renderChips(
+      step3BgChips,
+      STEP3_BG_CHIPS,
+      step3Input,
+      'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100'
+    );
+    renderChips(
+      step4Chips,
+      STEP4_CHIPS,
+      step4Input,
+      'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100'
+    );
+    renderQualityOptions();
+    updatePromptAndCoaching();
+  </script>
+</body>
+</html>
